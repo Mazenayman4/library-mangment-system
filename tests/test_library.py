@@ -1,0 +1,52 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from library import Library
+
+
+def test_add_book():
+    lib = Library()
+    assert lib.add_book("Clean Code") is True
+    assert lib.get_books() == ["Clean Code"]
+
+
+def test_add_empty_book_is_rejected():
+    lib = Library()
+    assert lib.add_book("") is False
+    assert lib.add_book("   ") is False
+    assert lib.get_books() == []
+
+
+def test_add_book_strips_spaces():
+    lib = Library()
+    lib.add_book("  Python Basics  ")
+    assert lib.get_books() == ["Python Basics"]
+
+
+def test_view_books_when_empty():
+    assert Library().get_books() == []
+
+
+def test_search_existing_book():
+    lib = Library()
+    lib.add_book("Clean Code")
+    assert lib.search_book("Clean Code") is True
+
+
+def test_search_missing_book():
+    lib = Library()
+    assert lib.search_book("Unknown") is False
+
+
+def test_delete_existing_book():
+    lib = Library()
+    lib.add_book("Clean Code")
+    assert lib.delete_book("Clean Code") is True
+    assert lib.get_books() == []
+
+
+def test_delete_missing_book():
+    lib = Library()
+    assert lib.delete_book("Unknown") is False
