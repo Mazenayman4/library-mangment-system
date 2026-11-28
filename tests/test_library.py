@@ -50,3 +50,16 @@ def test_delete_existing_book():
 def test_delete_missing_book():
     lib = Library()
     assert lib.delete_book("Unknown") is False
+
+def test_search_is_case_insensitive():
+    lib = Library()
+    lib.add_book("Clean Code")
+    assert lib.search_book("clean code") is True
+    assert lib.search_book("CLEAN CODE") is True
+
+
+def test_delete_is_case_insensitive():
+    lib = Library()
+    lib.add_book("Clean Code")
+    assert lib.delete_book("clean code") is True
+    assert lib.get_books() == []

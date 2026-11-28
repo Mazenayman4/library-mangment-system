@@ -19,15 +19,24 @@ class Library:
         """Return a copy of all books."""
         return list(self.books)
 
-    def search_book(self, name):
-        """Return True if the book exists."""
+    def _find(self, name):
+        """Return the stored book that matches name (ignoring case), or None."""
         if not name:
-            return False
-        return name.strip() in self.books
+            return None
+        target = name.strip().lower()
+        for book in self.books:
+            if book.lower() == target:
+                return book
+        return None
+
+    def search_book(self, name):
+        """Return True if the book exists (case-insensitive)."""
+        return self._find(name) is not None
 
     def delete_book(self, name):
-        """Delete a book. Returns True if deleted, False if not found."""
-        if self.search_book(name):
-            self.books.remove(name.strip())
-            return True
-        return False
+        """Delete a book (case-insensitive). Returns False if not found."""
+        book = self._find(name)
+        if book is None:
+            return False
+        self.books.remove(book)
+        return True
