@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import messagebox, simpledialog
-books = []
+
+from library import Library
+
+library = Library()
 
 root = tk.Tk()
 root.title("Library Management System")
@@ -8,9 +11,12 @@ root.geometry("500x400")
 def add_book():
     book = simpledialog.askstring("Add Book", "Enter book name:")
     if book:
-        books.append(book)
-        messagebox.showinfo("Success", "Book added successfully!")
+        if library.add_book(book):
+            messagebox.showinfo("Success", "Book added successfully!")
+        else:
+            messagebox.showwarning("Error", "Book name cannot be empty")
 def view_books():
+    books = library.get_books()
     if books:
         messagebox.showinfo("Books", "\n".join(books))
     else:
@@ -18,15 +24,14 @@ def view_books():
 def search_book():
     book = simpledialog.askstring("Search Book", "Enter book name:")
     if book:
-        if book in books:
+        if library.search_book(book):
             messagebox.showinfo("Search", "Book found!")
         else:
             messagebox.showinfo("Search", "Book not found")
 def delete_book():
     book = simpledialog.askstring("Delete Book", "Enter book name:")
     if book:
-        if book in books:
-            books.remove(book)
+        if library.delete_book(book):
             messagebox.showinfo("Success", "Book deleted!")
         else:
             messagebox.showinfo("Error", "Book not found")
