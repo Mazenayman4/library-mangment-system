@@ -3,6 +3,8 @@
 Uses only the functions from the shared contract in library.py:
 add_book, get_books, search_book, delete_book, borrow_book, return_book.
 """
+from datetime import date
+
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from library import Library
@@ -19,7 +21,15 @@ def create_app(library=None):
     @app.route("/", methods=["GET"])
     def index():
         books = sorted(app.library.get_books(), key=lambda b: b["title"].lower())
-        return render_template("index.html", books=books)
+        borrowed = sum(1 for book in books if book["borrowed"])
+        return render_template(
+            "index.html",
+            books=books,
+            total=len(books),
+            available=len(books) - borrowed,
+            borrowed=borrowed,
+            this_year=date.today().year,
+        )
 
     @app.route("/add", methods=["POST"])
     def add():
@@ -33,8 +43,9 @@ def create_app(library=None):
 
         year = None
         if year_text:
-            if not year_text.isdigit():
-                flash("Year must be a number, for example 2008.", "error")
+            this_year = date.today().year
+            if not year_text.isdigit() or not 1 <= int(year_text) <= this_year:
+                flash(f"Year must be a number between 1 and {this_year}.", "error")
                 return redirect(url_for("index"))
             year = int(year_text)
 
