@@ -53,7 +53,7 @@ def test_delete_book_removes_it_from_page(client):
     response = client.post("/delete", data={"title": title}, follow_redirects=True)
     assert response.status_code == 200
     assert b"Book deleted" in response.data
-    assert f"<span>{title}</span>".encode() not in response.data
+    assert f"<td>{title}</td>".encode() not in response.data
 
 
 def test_add_with_empty_title_shows_error(client):
@@ -70,3 +70,21 @@ def test_search_found_and_not_found(client):
     missing = client.get("/search", query_string={"title": unique_title()},
                          follow_redirects=True)
     assert b"Book not found" in missing.data
+
+
+def test_table_shows_author_year_and_status(client):
+    title = unique_title()
+    response = add(client, title, author="Robert Martin", year="2008")
+    assert b"Robert Martin" in response.data
+    assert b"2008" in response.data
+    assert b"Available" in response.data
+
+
+def test_borrow_and_return(client):
+    title = unique_title()
+    add(client, title)
+    borrowed = client.post("/borrow", data={"title": title}, follow_redirects=True)
+    assert b"Book borrowed" in borrowed.data
+    assert b"Borrowed" in borrowed.data
+    returned = client.post("/return", data={"title": title}, follow_redirects=True)
+    assert b"Book returned" in returned.data

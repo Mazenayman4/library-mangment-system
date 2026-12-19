@@ -64,6 +64,24 @@ def create_app(library=None):
             flash(f"Book not found: {title}", "error")
         return redirect(url_for("index"))
 
+    @app.route("/borrow", methods=["POST"])
+    def borrow():
+        title = title_from_form()
+        if app.library.borrow_book(title):
+            flash(f"Book borrowed: {title}", "success")
+        else:
+            flash(f"Could not borrow \"{title}\": not found or already borrowed.", "error")
+        return redirect(url_for("index"))
+
+    @app.route("/return", methods=["POST"])
+    def return_():
+        title = title_from_form()
+        if app.library.return_book(title):
+            flash(f"Book returned: {title}", "success")
+        else:
+            flash(f"Could not return \"{title}\": not found or not borrowed.", "error")
+        return redirect(url_for("index"))
+
     return app
 
 

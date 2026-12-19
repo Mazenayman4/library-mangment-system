@@ -4,43 +4,81 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Library Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1>Library Management System</h1>
+  <header>
+    <h1>Library Management System</h1>
+  </header>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-      <p class="message {{ category }}">{{ message }}</p>
-    {% endfor %}
-  {% endwith %}
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="message {{ category }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
 
-  <form action="{{ url_for('add') }}" method="post">
-    <h2>Add a book</h2>
-    <label>Title <input type="text" name="title" required></label>
-    <label>Author <input type="text" name="author"></label>
-    <label>Year <input type="number" name="year" min="0" max="9999"></label>
-    <button type="submit">Add</button>
-  </form>
-
-  <form action="{{ url_for('search') }}" method="get">
-    <h2>Search</h2>
-    <label>Title <input type="text" name="title" required></label>
-    <button type="submit">Search</button>
-  </form>
-
-  <h2>All books ({{ books|length }})</h2>
-  <ul>
-    {% for book in books %}
-    <li>
-      <span>{{ book.title }}</span>
-      <form action="{{ url_for('delete') }}" method="post" style="display:inline">
-        <input type="hidden" name="title" value="{{ book.title }}">
-        <button type="submit">Delete</button>
+    <section class="panels">
+      <form class="card" action="{{ url_for('add') }}" method="post">
+        <h2>Add a book</h2>
+        <label>Title <input type="text" name="title" required></label>
+        <label>Author <input type="text" name="author"></label>
+        <label>Year <input type="number" name="year" min="0" max="9999"></label>
+        <button type="submit">Add</button>
       </form>
-    </li>
-    {% else %}
-    <li>No books yet.</li>
-    {% endfor %}
-  </ul>
+
+      <form class="card" action="{{ url_for('search') }}" method="get">
+        <h2>Search</h2>
+        <label>Title <input type="text" name="title" required></label>
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>All books ({{ books|length }})</h2>
+      {% if books %}
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Author</th><th>Year</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for book in books %}
+          <tr>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author or "—" }}</td>
+            <td>{{ book.year if book.year is not none else "—" }}</td>
+            <td>
+              {% if book.borrowed %}
+                <span class="status borrowed">Borrowed</span>
+              {% else %}
+                <span class="status available">Available</span>
+              {% endif %}
+            </td>
+            <td class="actions">
+              {% if book.borrowed %}
+              <form action="{{ url_for('return_') }}" method="post">
+                <input type="hidden" name="title" value="{{ book.title }}">
+                <button type="submit" class="secondary">Return</button>
+              </form>
+              {% else %}
+              <form action="{{ url_for('borrow') }}" method="post">
+                <input type="hidden" name="title" value="{{ book.title }}">
+                <button type="submit" class="secondary">Borrow</button>
+              </form>
+              {% endif %}
+              <form action="{{ url_for('delete') }}" method="post">
+                <input type="hidden" name="title" value="{{ book.title }}">
+                <button type="submit" class="danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="empty">No books yet. Add one above.</p>
+      {% endif %}
+    </section>
+  </main>
 </body>
 </html>
