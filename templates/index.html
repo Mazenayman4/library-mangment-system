@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+</head>
+<body>
+  <h1>Library Management System</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <p class="message {{ category }}">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+
+  <form action="{{ url_for('add') }}" method="post">
+    <h2>Add a book</h2>
+    <label>Title <input type="text" name="title" required></label>
+    <label>Author <input type="text" name="author"></label>
+    <label>Year <input type="number" name="year" min="0" max="9999"></label>
+    <button type="submit">Add</button>
+  </form>
+
+  <form action="{{ url_for('search') }}" method="get">
+    <h2>Search</h2>
+    <label>Title <input type="text" name="title" required></label>
+    <button type="submit">Search</button>
+  </form>
+
+  <h2>All books ({{ books|length }})</h2>
+  <ul>
+    {% for book in books %}
+    <li>
+      <span>{{ book.title }}</span>
+      <form action="{{ url_for('delete') }}" method="post" style="display:inline">
+        <input type="hidden" name="title" value="{{ book.title }}">
+        <button type="submit">Delete</button>
+      </form>
+    </li>
+    {% else %}
+    <li>No books yet.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
