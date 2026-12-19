@@ -1,0 +1,73 @@
+"""Flask web interface for the Library Management System (Phase 2).
+
+Uses only the functions from the shared contract in library.py:
+add_book, get_books, search_book, delete_book, borrow_book, return_book.
+"""
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from library import Library
+
+
+def create_app(library=None):
+    app = Flask(__name__)
+    app.secret_key = "library-phase-2"  # needed for flash messages
+    app.library = library if library is not None else Library()
+
+    def title_from_form():
+        return request.form.get("title", "").strip()
+
+    @app.route("/", methods=["GET"])
+    def index():
+        books = sorted(app.library.get_books(), key=lambda b: b["title"].lower())
+        return render_template("index.html", books=books)
+
+    @app.route("/add", methods=["POST"])
+    def add():
+        title = title_from_form()
+        author = request.form.get("author", "").strip()
+        year_text = request.form.get("year", "").strip()
+
+        if not title:
+            flash("Please enter a title.", "error")
+            return redirect(url_for("index"))
+
+        year = None
+        if year_text:
+            if not year_text.isdigit():
+                flash("Year must be a number, for example 2008.", "error")
+                return redirect(url_for("index"))
+            year = int(year_text)
+
+        if app.library.add_book(title, author, year):
+            flash(f"Book added: {title}", "success")
+        else:
+            flash(f"Could not add \"{title}\": it is already in the library.", "error")
+        return redirect(url_for("index"))
+
+    @app.route("/delete", methods=["POST"])
+    def delete():
+        title = title_from_form()
+        if app.library.delete_book(title):
+            flash(f"Book deleted: {title}", "success")
+        else:
+            flash(f"Book not found: {title}", "error")
+        return redirect(url_for("index"))
+
+    @app.route("/search", methods=["GET"])
+    def search():
+        title = request.args.get("title", "").strip()
+        if not title:
+            flash("Please enter a title to search for.", "error")
+        elif app.library.search_book(title):
+            flash(f"Found: \"{title}\" is in the library.", "success")
+        else:
+            flash(f"Book not found: {title}", "error")
+        return redirect(url_for("index"))
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=True)
