@@ -132,3 +132,20 @@ def test_borrow_and_return(fake_client):
     returned = fake_client.post("/return", data={"title": "Clean Code"}, follow_redirects=True)
     assert b"Book returned" in returned.data
     assert b"Available" in returned.data
+
+
+def test_stats_show_total_available_and_borrowed(fake_client):
+    for title in ["Algorithms", "Clean Code", "Design Patterns"]:
+        fake_client.post("/add", data={"title": title})
+    fake_client.post("/borrow", data={"title": "Design Patterns"})
+    page = fake_client.get("/").data.decode()
+    assert 'Total books</span>\n        <span class="stat-value">3<' in page
+    assert 'stat-value available">2<' in page
+    assert 'stat-value borrowed">1<' in page
+
+
+def test_year_outside_range_shows_error(fake_client):
+    response = fake_client.post("/add", data={"title": "Future Book", "year": "3000"},
+                                follow_redirects=True)
+    assert b"Year must be a number between 1 and" in response.data
+    assert b"Future Book</td>" not in response.data
