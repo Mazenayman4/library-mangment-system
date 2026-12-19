@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420" font-family="Arial, sans-serif" font-size="13">
+  <rect width="100%" height="100%" fill="white"/>
+  <defs>
+    <marker id="open" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="#333"/></marker>
+  </defs>
+  <text x="410" y="28" font-size="16" font-weight="bold" text-anchor="middle">Class diagram: Library Management System</text>
+
+  <!-- Flask app -->
+  <rect x="20" y="70" width="190" height="220" fill="#f8fafc" stroke="#6366f1"/>
+  <rect x="20" y="70" width="190" height="44" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="115" y="88" text-anchor="middle" font-size="11">«module»</text>
+  <text x="115" y="105" text-anchor="middle" font-weight="bold">app.py (Flask)</text>
+  <text x="32" y="136">+ library: Library</text>
+  <line x1="20" y1="148" x2="210" y2="148" stroke="#6366f1"/>
+  <text x="32" y="170">+ index()</text>
+  <text x="32" y="190">+ add()</text>
+  <text x="32" y="210">+ delete()</text>
+  <text x="32" y="230">+ search()</text>
+  <text x="32" y="250">+ borrow()</text>
+  <text x="32" y="270">+ return_()</text>
+
+  <!-- Library -->
+  <rect x="290" y="70" width="270" height="190" fill="#f8fafc" stroke="#6366f1"/>
+  <rect x="290" y="70" width="270" height="44" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="425" y="97" text-anchor="middle" font-weight="bold">Library</text>
+  <text x="302" y="138">+ add_book(title, author, year): bool</text>
+  <text x="302" y="160">+ get_books(): list[Book]</text>
+  <text x="302" y="182">+ search_book(title): bool</text>
+  <text x="302" y="204">+ delete_book(title): bool</text>
+  <text x="302" y="226">+ borrow_book(title): bool</text>
+  <text x="302" y="248">+ return_book(title): bool</text>
+
+  <!-- Book -->
+  <rect x="640" y="70" width="160" height="140" fill="#f8fafc" stroke="#6366f1"/>
+  <rect x="640" y="70" width="160" height="44" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="720" y="88" text-anchor="middle" font-size="11">«dictionary»</text>
+  <text x="720" y="105" text-anchor="middle" font-weight="bold">Book</text>
+  <text x="652" y="136">title: str</text>
+  <text x="652" y="156">author: str</text>
+  <text x="652" y="176">year: int or None</text>
+  <text x="652" y="196">borrowed: bool</text>
+
+  <!-- Database -->
+  <rect x="330" y="335" width="190" height="54" fill="#fef3c7" stroke="#b45309"/>
+  <text x="425" y="355" text-anchor="middle" font-size="11">«database»</text>
+  <text x="425" y="375" text-anchor="middle" font-weight="bold">SQLite</text>
+
+  <!-- Relations -->
+  <line x1="210" y1="165" x2="288" y2="165" stroke="#333" marker-end="url(#open)"/>
+  <text x="249" y="157" text-anchor="middle" font-size="12">uses</text>
+  <text x="280" y="181" text-anchor="middle" font-size="12">1</text>
+  <line x1="560" y1="140" x2="638" y2="140" stroke="#333" marker-end="url(#open)"/>
+  <text x="599" y="132" text-anchor="middle" font-size="12">manages</text>
+  <text x="568" y="157" font-size="12">1</text>
+  <text x="620" y="157" font-size="12">0..*</text>
+  <line x1="425" y1="260" x2="425" y2="333" stroke="#333" stroke-dasharray="6,4" marker-end="url(#open)"/>
+  <text x="435" y="302" font-size="12">saves books in</text>
+</svg>
