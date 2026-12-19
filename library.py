@@ -5,6 +5,8 @@ after the app restarts. Some functions are still TODO and will be finished
 in their own feature branch.
 """
 
+from datetime import date
+
 from database import Database
 
 
@@ -14,14 +16,30 @@ class Library:
         self.db = Database(db_path)
 
     def add_book(self, title, author="", year=None):
-        """Add a book. Returns False if the title is empty or the book already exists."""
+        """Add a book with an optional author and year.
+
+        Returns False if the title is empty, the book already exists,
+        or the year is not valid.
+        """
         if not title or not title.strip():
             return False
         if self.is_duplicate(title):
             return False
-        # TODO (Mazen, author and year feature): save author and year too.
-        self.db.insert_book(title.strip())
+        # The year is optional. If it is given, it must be a valid year.
+        year = str(year).strip() if year is not None else ""
+        if year and not self.is_valid_year(year):
+            return False
+        author = (author or "").strip()
+        self.db.insert_book(title.strip(), author, int(year) if year else None)
         return True
+
+    @staticmethod
+    def is_valid_year(year):
+        """Return True if the year is a whole number between 1 and this year."""
+        text = str(year).strip()
+        if not text.isdigit():
+            return False
+        return 1 <= int(text) <= date.today().year
 
     def get_books(self):
         """Return all books, sorted A to Z by title."""
