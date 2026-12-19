@@ -18,7 +18,7 @@ def add_book():
 def view_books():
     books = library.get_books()
     if books:
-        messagebox.showinfo("Books", "\n".join(books))
+        messagebox.showinfo("Books", "\n".join(book["title"] for book in books))
     else:
         messagebox.showinfo("Books", "No books yet")
 def search_book():
