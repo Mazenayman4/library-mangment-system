@@ -6,10 +6,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from library import Library
 
 
+def titles(lib):
+    return [book["title"] for book in lib.get_books()]
+
+
 def test_add_book():
     lib = Library()
     assert lib.add_book("Clean Code") is True
-    assert lib.get_books() == ["Clean Code"]
+    assert titles(lib) == ["Clean Code"]
 
 
 def test_add_empty_book_is_rejected():
@@ -22,7 +26,23 @@ def test_add_empty_book_is_rejected():
 def test_add_book_strips_spaces():
     lib = Library()
     lib.add_book("  Python Basics  ")
-    assert lib.get_books() == ["Python Basics"]
+    assert titles(lib) == ["Python Basics"]
+
+
+def test_book_format():
+    lib = Library()
+    lib.add_book("Clean Code")
+    book = lib.get_books()[0]
+    assert set(book) == {"title", "author", "year", "borrowed"}
+    assert book["borrowed"] is False
+
+
+def test_books_are_sorted():
+    lib = Library()
+    lib.add_book("Java")
+    lib.add_book("algorithms")
+    lib.add_book("Clean Code")
+    assert titles(lib) == ["algorithms", "Clean Code", "Java"]
 
 
 def test_view_books_when_empty():
@@ -36,8 +56,14 @@ def test_search_existing_book():
 
 
 def test_search_missing_book():
+    assert Library().search_book("Unknown") is False
+
+
+def test_search_is_case_insensitive():
     lib = Library()
-    assert lib.search_book("Unknown") is False
+    lib.add_book("Clean Code")
+    assert lib.search_book("clean code") is True
+    assert lib.search_book("CLEAN CODE") is True
 
 
 def test_delete_existing_book():
@@ -48,14 +74,7 @@ def test_delete_existing_book():
 
 
 def test_delete_missing_book():
-    lib = Library()
-    assert lib.delete_book("Unknown") is False
-
-def test_search_is_case_insensitive():
-    lib = Library()
-    lib.add_book("Clean Code")
-    assert lib.search_book("clean code") is True
-    assert lib.search_book("CLEAN CODE") is True
+    assert Library().delete_book("Unknown") is False
 
 
 def test_delete_is_case_insensitive():
