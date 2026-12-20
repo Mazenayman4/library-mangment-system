@@ -89,7 +89,7 @@
       {% if books %}
       <table>
         <thead>
-          <tr><th>Title</th><th>Author</th><th>Year</th><th>Status</th><th class="right">Actions</th></tr>
+          <tr><th>Title</th><th>Author</th><th>Year</th><th>Status</th><th>Borrowed by</th><th class="right">Actions</th></tr>
         </thead>
         <tbody>
           {% for book in books %}
@@ -104,6 +104,7 @@
                 <span class="status available">Available</span>
               {% endif %}
             </td>
+            <td>{{ book.borrowed_by or "—" }}</td>
             <td class="right">
               <div class="actions">
               {% if book.borrowed %}
@@ -112,8 +113,10 @@
                 <button type="submit" class="outline">Return</button>
               </form>
               {% else %}
-              <form action="{{ url_for('borrow') }}" method="post">
+              <form action="{{ url_for('borrow') }}" method="post" class="borrow-form">
                 <input type="hidden" name="title" value="{{ book.title }}">
+                <input type="text" name="borrower_id" class="id-input" placeholder="Student ID"
+                       aria-label="Student ID for {{ book.title }}" required>
                 <button type="submit" class="teal">Borrow</button>
               </form>
               {% endif %}
