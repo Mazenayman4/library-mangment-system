@@ -33,7 +33,7 @@ def test_book_format():
     lib = Library(":memory:")
     lib.add_book("Clean Code")
     book = lib.get_books()[0]
-    assert set(book) == {"title", "author", "year", "borrowed"}
+    assert set(book) == {"title", "author", "year", "borrowed", "borrowed_by"}
     assert book["borrowed"] is False
 
 
