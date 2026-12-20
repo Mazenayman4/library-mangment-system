@@ -1,8 +1,7 @@
 """Core logic for the Library Management System.
 
 Books are stored in a SQLite database (see database.py), so they stay
-after the app restarts. Some functions are still TODO and will be finished
-in their own feature branch.
+after the app restarts.
 """
 
 from datetime import date
@@ -62,16 +61,19 @@ class Library:
         return self.db.delete_book(title)
 
     def is_duplicate(self, title):
-        """Return True if a book with this title already exists."""
-        # TODO (Abdelrahman, prevent duplicates feature)
-        return False
+        """Return True if a book with this title already exists (ignoring case)."""
+        return self._find(title) is not None
 
     def borrow_book(self, title):
         """Mark a book as borrowed. Returns False if not found or already borrowed."""
-        # TODO (Abdelrahman, borrow and return feature)
-        return False
+        book = self._find(title)
+        if book is None or book["borrowed"]:
+            return False
+        return self.db.set_borrowed(title, True)
 
     def return_book(self, title):
         """Mark a book as available. Returns False if not found or not borrowed."""
-        # TODO (Abdelrahman, borrow and return feature)
-        return False
+        book = self._find(title)
+        if book is None or not book["borrowed"]:
+            return False
+        return self.db.set_borrowed(title, False)
