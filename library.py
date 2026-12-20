@@ -64,15 +64,25 @@ class Library:
         """Return True if a book with this title already exists (ignoring case)."""
         return self._find(title) is not None
 
-    def borrow_book(self, title):
-        """Mark a book as borrowed. Returns False if not found or already borrowed."""
+    def borrow_book(self, title, borrower_id):
+        """Mark a book as borrowed by the student with this ID.
+
+        Returns False if the ID is empty, or the book is not found
+        or already borrowed.
+        """
+        borrower_id = str(borrower_id or "").strip()
+        if not borrower_id:
+            return False
         book = self._find(title)
         if book is None or book["borrowed"]:
             return False
-        return self.db.set_borrowed(title, True)
+        return self.db.set_borrowed(title, True, borrower_id)
 
     def return_book(self, title):
-        """Mark a book as available. Returns False if not found or not borrowed."""
+        """Mark a book as available and clear the student ID.
+
+        Returns False if the book is not found or not borrowed.
+        """
         book = self._find(title)
         if book is None or not book["borrowed"]:
             return False
