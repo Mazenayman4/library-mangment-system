@@ -1,6 +1,5 @@
 """Flask web interface for the Library Management System (Phase 2).
 
-Uses only the functions from the shared contract in library.py:
 add_book, get_books, search_book, delete_book, borrow_book, return_book.
 """
 from datetime import date
@@ -8,12 +7,14 @@ from datetime import date
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from library import Library
+from deploy import deploy_bp
 
 
 def create_app(library=None):
     app = Flask(__name__)
     app.secret_key = "library-phase-2"  # needed for flash messages
     app.library = library if library is not None else Library()
+    app.register_blueprint(deploy_bp)
 
     def title_from_form():
         return request.form.get("title", "").strip()
