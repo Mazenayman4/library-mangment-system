@@ -30,13 +30,13 @@
   <text x="302" y="208">+ search_book(title): bool</text>
   <text x="302" y="228">+ delete_book(title): bool</text>
   <text x="302" y="248">+ is_duplicate(title): bool</text>
-  <text x="302" y="268">+ borrow_book(title): bool</text>
+  <text x="302" y="268">+ borrow_book(title, borrower_id): bool</text>
   <text x="302" y="288">+ return_book(title): bool</text>
   <text x="302" y="308">+ is_valid_year(year): bool</text>
   <text x="302" y="326">- _find(title): Book or None</text>
 
   <!-- Book -->
-  <rect x="680" y="70" width="160" height="140" fill="#f8fafc" stroke="#6366f1"/>
+  <rect x="680" y="70" width="160" height="160" fill="#f8fafc" stroke="#6366f1"/>
   <rect x="680" y="70" width="160" height="44" fill="#eef2ff" stroke="#6366f1"/>
   <text x="760" y="88" text-anchor="middle" font-size="11">«dictionary»</text>
   <text x="760" y="105" text-anchor="middle" font-weight="bold">Book</text>
@@ -44,6 +44,7 @@
   <text x="692" y="156">author: str</text>
   <text x="692" y="176">year: int or None</text>
   <text x="692" y="196">borrowed: bool</text>
+  <text x="692" y="216">borrowed_by: str</text>
 
   <!-- Database -->
   <rect x="290" y="390" width="290" height="174" fill="#f8fafc" stroke="#6366f1"/>
@@ -55,7 +56,7 @@
   <text x="302" y="494">+ get_all_books(): list[Book]</text>
   <text x="302" y="514">+ find_book(title): Book or None</text>
   <text x="302" y="534">+ delete_book(title): bool</text>
-  <text x="302" y="554">+ set_borrowed(title, value): bool</text>
+  <text x="302" y="554">+ set_borrowed(title, value, borrower_id): bool</text>
 
   <!-- SQLite file -->
   <rect x="680" y="450" width="160" height="54" fill="#fef3c7" stroke="#b45309"/>
