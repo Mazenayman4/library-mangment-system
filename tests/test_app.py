@@ -83,7 +83,8 @@ class FakeLibrary:
         self.books = []
 
     def add_book(self, title, author="", year=None):
-        self.books.append({"title": title, "author": author, "year": year, "borrowed": False})
+        self.books.append({"title": title, "author": author, "year": year,
+                           "borrowed": False, "borrowed_by": ""})
         return True
 
     def get_books(self):
@@ -92,11 +93,12 @@ class FakeLibrary:
     def _find(self, title):
         return next((b for b in self.books if b["title"] == title), None)
 
-    def borrow_book(self, title):
+    def borrow_book(self, title, borrower_id):
         book = self._find(title)
-        if not book or book["borrowed"]:
+        if not book or book["borrowed"] or not borrower_id:
             return False
         book["borrowed"] = True
+        book["borrowed_by"] = borrower_id
         return True
 
     def return_book(self, title):
@@ -104,6 +106,7 @@ class FakeLibrary:
         if not book or not book["borrowed"]:
             return False
         book["borrowed"] = False
+        book["borrowed_by"] = ""
         return True
 
 
@@ -125,19 +128,21 @@ def test_table_shows_author_year_and_status(fake_client):
 
 def test_borrow_and_return(fake_client):
     fake_client.post("/add", data={"title": "Clean Code"})
-    borrowed = fake_client.post("/borrow", data={"title": "Clean Code"}, follow_redirects=True)
+    borrowed = fake_client.post("/borrow", data={"title": "Clean Code", "borrower_id": "231234"},
+                                follow_redirects=True)
     assert b"Book borrowed" in borrowed.data
-    assert b"Borrowed" in borrowed.data
+    assert b"<td>231234</td>" in borrowed.data
     assert b">Return<" in borrowed.data
     returned = fake_client.post("/return", data={"title": "Clean Code"}, follow_redirects=True)
     assert b"Book returned" in returned.data
     assert b"Available" in returned.data
+    assert b"<td>231234</td>" not in returned.data
 
 
 def test_stats_show_total_available_and_borrowed(fake_client):
     for title in ["Algorithms", "Clean Code", "Design Patterns"]:
         fake_client.post("/add", data={"title": title})
-    fake_client.post("/borrow", data={"title": "Design Patterns"})
+    fake_client.post("/borrow", data={"title": "Design Patterns", "borrower_id": "231234"})
     page = fake_client.get("/").data.decode()
     assert 'Total books</span>\n        <span class="stat-value">3<' in page
     assert 'stat-value available">2<' in page
@@ -149,3 +154,12 @@ def test_year_outside_range_shows_error(fake_client):
                                 follow_redirects=True)
     assert b"Year must be a number between 1 and" in response.data
     assert b"Future Book</td>" not in response.data
+
+
+def test_borrow_without_student_id_shows_error(fake_client):
+    fake_client.post("/add", data={"title": "Clean Code"})
+    response = fake_client.post("/borrow", data={"title": "Clean Code", "borrower_id": "  "},
+                                follow_redirects=True)
+    assert b"Please enter the student ID" in response.data
+    assert b"Book borrowed" not in response.data
+    assert b">Return<" not in response.data
