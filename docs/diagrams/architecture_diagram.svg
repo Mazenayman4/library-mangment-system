@@ -26,8 +26,9 @@
 
   <path d="M735,115 v80 a62,12 0 0 0 124,0 v-80" fill="#fef3c7" stroke="#b45309"/>
   <ellipse cx="797" cy="115" rx="62" ry="12" fill="#fef3c7" stroke="#b45309"/>
-  <text x="797" y="155" text-anchor="middle" font-weight="bold">Data layer</text>
-  <text x="797" y="175" text-anchor="middle" font-size="12">SQLite database</text>
+  <text x="797" y="150" text-anchor="middle" font-weight="bold">Data layer</text>
+  <text x="797" y="168" text-anchor="middle" font-size="12">database.py</text>
+  <text x="797" y="186" text-anchor="middle" font-size="12">SQLite (library.db)</text>
 
   <line x1="153" y1="155" x2="252" y2="155" stroke="#333" marker-start="url(#a)" marker-end="url(#a)"/>
   <text x="190" y="146" text-anchor="middle" font-size="12">HTTP</text>
@@ -35,7 +36,8 @@
   <text x="467" y="138" text-anchor="middle" font-size="12">function</text>
   <text x="467" y="175" text-anchor="middle" font-size="12">calls</text>
   <line x1="653" y1="155" x2="732" y2="155" stroke="#333" marker-start="url(#a)" marker-end="url(#a)"/>
-  <text x="692" y="146" text-anchor="middle" font-size="12">SQL</text>
+  <text x="692" y="138" text-anchor="middle" font-size="12">function</text>
+  <text x="692" y="175" text-anchor="middle" font-size="12">calls</text>
 
   <!-- Delivery -->
   <text x="20" y="325" font-weight="bold" fill="#166534">Development and delivery</text>
