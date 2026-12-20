@@ -78,8 +78,12 @@ def create_app(library=None):
     @app.route("/borrow", methods=["POST"])
     def borrow():
         title = title_from_form()
-        if app.library.borrow_book(title):
-            flash(f"Book borrowed: {title}", "success")
+        borrower_id = request.form.get("borrower_id", "").strip()
+        if not borrower_id:
+            flash(f"Please enter the student ID to borrow \"{title}\".", "error")
+            return redirect(url_for("index"))
+        if app.library.borrow_book(title, borrower_id):
+            flash(f"Book borrowed: {title} (student ID {borrower_id})", "success")
         else:
             flash(f"Could not borrow \"{title}\": not found or already borrowed.", "error")
         return redirect(url_for("index"))
