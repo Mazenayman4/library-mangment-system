@@ -1,40 +1,55 @@
 """Core logic for the Library Management System.
 
-This file is the shared contract for Phase 2. Every function name below is
-agreed by the team. Some functions are still TODO and will be finished in
-their own feature branch.
+Books are stored in a SQLite database (see database.py), so they stay
+after the app restarts. Some functions are still TODO and will be finished
+in their own feature branch.
 """
+
+from datetime import date
+
+from database import Database
 
 
 class Library:
-    def __init__(self):
-        # Each book is a dictionary:
-        # {"title": str, "author": str, "year": int or None, "borrowed": bool}
-        self.books = []
+    def __init__(self, db_path="library.db"):
+        # Use db_path=":memory:" for a fresh, temporary library (used in tests).
+        self.db = Database(db_path)
 
     def add_book(self, title, author="", year=None):
-        """Add a book. Returns False if the title is empty or the book already exists."""
+        """Add a book with an optional author and year.
+
+        Returns False if the title is empty, the book already exists,
+        or the year is not valid.
+        """
         if not title or not title.strip():
             return False
         if self.is_duplicate(title):
             return False
-        # TODO (Mazen, author and year feature): save author and year too.
-        self.books.append({"title": title.strip(), "author": "", "year": None, "borrowed": False})
+        # The year is optional. If it is given, it must be a valid year.
+        year = str(year).strip() if year is not None else ""
+        if year and not self.is_valid_year(year):
+            return False
+        author = (author or "").strip()
+        self.db.insert_book(title.strip(), author, int(year) if year else None)
         return True
 
+    @staticmethod
+    def is_valid_year(year):
+        """Return True if the year is a whole number between 1 and this year."""
+        text = str(year).strip()
+        if not text.isdigit():
+            return False
+        return 1 <= int(text) <= date.today().year
+
     def get_books(self):
-        """Return copies of all books, sorted A to Z by title."""
-        return sorted((dict(book) for book in self.books), key=lambda book: book["title"].lower())
+        """Return all books, sorted A to Z by title."""
+        return self.db.get_all_books()
 
     def _find(self, title):
         """Return the stored book that matches the title (ignoring case), or None."""
-        if not title:
+        if not title or not title.strip():
             return None
-        target = title.strip().lower()
-        for book in self.books:
-            if book["title"].lower() == target:
-                return book
-        return None
+        return self.db.find_book(title)
 
     def search_book(self, title):
         """Return True if the book exists (case-insensitive)."""
@@ -42,11 +57,9 @@ class Library:
 
     def delete_book(self, title):
         """Delete a book. Returns False if not found."""
-        book = self._find(title)
-        if book is None:
+        if self._find(title) is None:
             return False
-        self.books.remove(book)
-        return True
+        return self.db.delete_book(title)
 
     def is_duplicate(self, title):
         """Return True if a book with this title already exists."""
