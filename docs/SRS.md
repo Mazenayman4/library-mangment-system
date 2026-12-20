@@ -40,7 +40,7 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 
 ### 2.3 Constraints
 
-- The web layer (`app.py`) uses only the public functions of the `Library` class and does not access the database directly.
+- The web layer (`app.py`) uses only the public functions of the `Library` class and does not access the database directly. Only the `Database` class (`database.py`) runs SQL.
 - Function names and the book format follow the team's shared contract (section 5).
 
 ### 2.4 Assumption
@@ -63,6 +63,7 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 | FR-10 | The system refuses to return a book that is not found or not borrowed. | `return_book` | `POST /return` |
 | FR-11 | The system shows a message after each action saying whether it worked. | – | all except `GET /` |
 | FR-12 | Books and their borrowed status are still there after the app restarts. | all | – |
+| FR-13 | If a year is given, it must be a whole number between 1 and the current year. Otherwise the book is rejected. | `add_book` | `POST /add` |
 
 ## 4. Non-functional requirements
 
@@ -82,7 +83,7 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 
 | Function | Returns |
 |---|---|
-| `add_book(title, author, year)` | `True` if added; `False` if the title is empty or the book already exists |
+| `add_book(title, author, year)` | `True` if added; `False` if the title is empty, the book already exists, or the year is not valid |
 | `get_books()` | List of book dictionaries, sorted A to Z |
 | `search_book(title)` | `True` or `False`, ignoring upper and lower case |
 | `delete_book(title)` | `True` if deleted; `False` if not found |
@@ -99,7 +100,7 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 |---|---|---|
 | `title` | text | Required, unique ignoring upper and lower case |
 | `author` | text | Can be an empty string |
-| `year` | whole number | Can be `None` |
+| `year` | whole number | Can be `None`; otherwise between 1 and the current year |
 | `borrowed` | true or false | `False` for a new book |
 
 ## 6. Acceptance tests
@@ -116,6 +117,7 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 | AT-8 | Call `return_book` on the available book | Returns `False` | FR-10 |
 | AT-9 | Delete "Clean Code" | Book is removed from the table | FR-6 |
 | AT-10 | Add and borrow a book, then restart the app | Book is still there and still Borrowed | FR-12 |
+| AT-11 | Add a book with the year 3000 | Rejected with a message, table unchanged | FR-13 |
 
 ## 7. Diagrams
 
