@@ -62,9 +62,8 @@ class Library:
         return self.db.delete_book(title)
 
     def is_duplicate(self, title):
-        """Return True if a book with this title already exists."""
-        # TODO (Abdelrahman, prevent duplicates feature)
-        return False
+        """Return True if a book with this title already exists (ignoring case)."""
+        return self._find(title) is not None
 
     def borrow_book(self, title):
         """Mark a book as borrowed. Returns False if not found or already borrowed."""
