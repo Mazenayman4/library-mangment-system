@@ -64,6 +64,8 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 | FR-11 | The system shows a message after each action saying whether it worked. | – | all except `GET /` |
 | FR-12 | Books and their borrowed status are still there after the app restarts. | all | – |
 | FR-13 | If a year is given, it must be a whole number between 1 and the current year. Otherwise the book is rejected. | `add_book` | `POST /add` |
+| FR-14 | The user can filter the table to show all books, only available books or only borrowed books. | `get_books` | `GET /` |
+| FR-15 | The home page shows how many books there are in total, how many are available and how many are borrowed. | `get_books` | `GET /` |
 
 ## 4. Non-functional requirements
 
@@ -75,7 +77,8 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 | NFR-4 | Testability | The logic can be tested without opening a browser. |
 | NFR-5 | Quality | All automated tests must pass before a pull request is merged into `main`. |
 | NFR-6 | Security | User input is passed to SQL as parameters and never joined into the query text. |
-| NFR-7 | Availability | The app is deployed online and opens from a public link. |
+| NFR-7 | Availability | The app is deployed online and opens from a public link. After every merge to `main`, GitHub Actions runs the tests and, only if they pass, deploys the new version automatically. |
+| NFR-8 | Security | The `/deploy` route only works with a secret key (`DEPLOY_SECRET`) kept in GitHub Secrets and on the server, never in the code. |
 
 ## 5. Interfaces
 
@@ -123,3 +126,6 @@ There is one type of user: a visitor who opens the website. Every visitor can us
 
 - [Class diagram](diagrams/class_diagram.svg)
 - [Architecture diagram](diagrams/architecture_diagram.svg)
+- [Use case diagram](diagrams/use_case_diagram.svg)
+- [Sequence diagram: add a book](diagrams/sequence_diagram_add_book.svg)
+- [Activity diagram: add a book](diagrams/activity_diagram_add_book.svg)
