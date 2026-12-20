@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -22,7 +22,19 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Check code compiles
-        run: python -m py_compile library.py library_GUI.py
+        run: python -m py_compile library.py database.py app.py deploy.py library_GUI.py
 
       - name: Run tests
         run: pytest -v
+
+  deploy:
+    # Runs only after a merge to main, and only if all tests passed
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to PythonAnywhere
+        run: |
+          curl --fail --show-error -X POST \
+            -H "X-Deploy-Secret: ${{ secrets.DEPLOY_SECRET }}" \
+            https://nulibrary.pythonanywhere.com/deploy
